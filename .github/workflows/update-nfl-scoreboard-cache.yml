@@ -56,7 +56,6 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq lftp
           lftp -u "$SFTP_USERNAME,$SFTP_PASSWORD" -p "$SFTP_PORT" "sftp://$SFTP_HOST" -e "
             set sftp:auto-confirm yes;
-            set net:connect-timeout 20;
             set net:timeout 20;
             set net:max-retries 1;
             cd $SFTP_REMOTE_DIR;
