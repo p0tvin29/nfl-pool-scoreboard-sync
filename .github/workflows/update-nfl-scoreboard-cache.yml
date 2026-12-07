@@ -53,13 +53,17 @@ jobs:
           SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
           SFTP_REMOTE_DIR: ${{ secrets.SFTP_REMOTE_DIR }}
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq sshpass
-          sshpass -p "$SFTP_PASSWORD" sftp -o StrictHostKeyChecking=no -o ConnectTimeout=20 \
-            -P "$SFTP_PORT" "$SFTP_USERNAME@$SFTP_HOST" <<EOF
-          cd $SFTP_REMOTE_DIR
-          put espn_scoreboard_cache.json
-          bye
-          EOF
-          # Talking to sftp directly (instead of a third-party action) so
-          # any real error -- wrong path, permission denied, bad login --
-          # prints plainly instead of being swallowed by a wrapper action.
+          sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+          lftp -u "$SFTP_USERNAME,$SFTP_PASSWORD" -p "$SFTP_PORT" "sftp://$SFTP_HOST" -e "
+            set sftp:auto-confirm yes;
+            set net:connect-timeout 20;
+            set net:timeout 20;
+            set net:max-retries 1;
+            cd $SFTP_REMOTE_DIR;
+            put espn_scoreboard_cache.json;
+            bye
+          "
+          # lftp is built for scripted/non-interactive transfers, so it reads
+          # the password directly instead of scraping a password prompt off
+          # the terminal the way sshpass does -- which is what tripped up
+          # on the extra post-quantum security banner some servers print.
