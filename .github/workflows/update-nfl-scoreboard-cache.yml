@@ -14,10 +14,12 @@ on:
 jobs:
   fetch-and-deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 3   # fail the whole job fast instead of hanging for hours
     steps:
       - name: Fetch ESPN scoreboard JSON
+        timeout-minutes: 1
         run: |
-          curl -sS -f \
+          curl -sS -f --max-time 30 \
             -H "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36" \
             -H "Accept: application/json, text/plain, */*" \
             -H "Accept-Language: en-US,en;q=0.9" \
@@ -26,10 +28,11 @@ jobs:
             "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard" \
             -o espn_scoreboard_cache.json
           # -f makes curl exit non-zero on an HTTP error status (e.g. a 403
-          # block page), so a blocked/bad fetch stops the job right here
-          # instead of going on to overwrite the server's last good cache.
+          # block page); --max-time caps the whole request at 30s so a stalled
+          # connection fails fast instead of hanging.
 
       - name: Sanity-check the response actually has scoreboard data
+        timeout-minutes: 1
         run: |
           node -e "
             const fs = require('fs');
@@ -42,6 +45,7 @@ jobs:
           "
 
       - name: Upload to server via SFTP
+        timeout-minutes: 1
         uses: wlixcc/SFTP-Deploy-Action@v1.2.4
         with:
           username: ${{ secrets.SFTP_USERNAME }}
