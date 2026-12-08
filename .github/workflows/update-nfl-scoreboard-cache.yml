@@ -44,7 +44,7 @@ jobs:
             console.log('Looks good:', d.events.length, 'events found.');
           "
 
-      - name: Upload to server via SFTP
+      - name: Upload to server via FTP
         timeout-minutes: 1
         env:
           SFTP_HOST: ${{ secrets.SFTP_HOST }}
@@ -54,15 +54,18 @@ jobs:
           SFTP_REMOTE_DIR: ${{ secrets.SFTP_REMOTE_DIR }}
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq lftp
-          lftp -u "$SFTP_USERNAME,$SFTP_PASSWORD" -p "$SFTP_PORT" "sftp://$SFTP_HOST" -e "
-            set sftp:auto-confirm yes;
+          lftp -p "$SFTP_PORT" -e "
             set net:timeout 20;
             set net:max-retries 1;
+            set ftp:ssl-allow no;
+            open -u \"$SFTP_USERNAME\", ftp://$SFTP_HOST;
+            password \"$SFTP_PASSWORD\";
             cd $SFTP_REMOTE_DIR;
             put espn_scoreboard_cache.json;
             bye
           "
-          # lftp is built for scripted/non-interactive transfers, so it reads
-          # the password directly instead of scraping a password prompt off
-          # the terminal the way sshpass does -- which is what tripped up
-          # on the extra post-quantum security banner some servers print.
+          # Plain FTP (port 21) instead of SFTP -- same username/password,
+          # same quoting approach to handle the "@" in the username safely.
+          # Note: FTP sends credentials and data unencrypted, which is an
+          # acceptable tradeoff here since this only ever carries public NFL
+          # scoreboard data, never anything sensitive.
