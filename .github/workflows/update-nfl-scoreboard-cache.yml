@@ -54,18 +54,20 @@ jobs:
           SFTP_REMOTE_DIR: ${{ secrets.SFTP_REMOTE_DIR }}
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq lftp
-          lftp -p "$SFTP_PORT" -e "
+          lftp -u "$SFTP_USERNAME,$SFTP_PASSWORD" -p "$SFTP_PORT" "ftp://$SFTP_HOST" -e "
             set net:timeout 20;
             set net:max-retries 1;
             set ftp:ssl-allow no;
-            open -u \"$SFTP_USERNAME\", ftp://$SFTP_HOST;
-            password \"$SFTP_PASSWORD\";
             cd $SFTP_REMOTE_DIR;
             put espn_scoreboard_cache.json;
             bye
           "
-          # Plain FTP (port 21) instead of SFTP -- same username/password,
-          # same quoting approach to handle the "@" in the username safely.
+          # Plain FTP (port 21) instead of SFTP -- same username/password.
+          # The -u "user,pass" form hands lftp your full username (the "@"
+          # inside it is no problem here, since this isn't a shell user@host
+          # shorthand) and password together, which is the syntax that
+          # already proved it transmits your "@"-containing username
+          # correctly during the earlier SFTP test.
           # Note: FTP sends credentials and data unencrypted, which is an
           # acceptable tradeoff here since this only ever carries public NFL
           # scoreboard data, never anything sensitive.
