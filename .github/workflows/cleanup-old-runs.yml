@@ -1,0 +1,27 @@
+name: Cleanup Old Workflow Runs
+
+on:
+  schedule:
+    # Once a day, well outside game windows (8am UTC = 3am EST).
+    - cron: '0 8 * * *'
+  workflow_dispatch: {}   # lets you trigger a cleanup manually any time
+
+permissions:
+  actions: write   # required to delete workflow runs
+  contents: read
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Delete old "Update NFL Scoreboard Cache" runs
+        uses: Mattraks/delete-workflow-runs@v2
+        with:
+          token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          # Only target the noisy, frequently-triggered workflow -- leave
+          # this cleanup workflow's own history, and anything else, alone.
+          delete_workflow_pattern: update-nfl-scoreboard-cache.yml
+          retain_days: 1
+          keep_minimum_runs: 50
