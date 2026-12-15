@@ -2,17 +2,13 @@ name: Update NFL Scoreboard Cache
 
 on:
   schedule:
-    # Every 15 minutes on Thu/Fri/Sat/Sun/Mon (days with NFL games), in UTC.
-    # Cron day-of-week: 0=Sun 1=Mon 2=Tue 4=Thu 5=Fri 6=Sat (3=Wed excluded).
+    # Every 20 minutes, every day (no day-of-week restriction).
     # Note: GitHub's own scheduler does not guarantee these fire on time, or
     # at all, during busy periods -- actual runs can lag the schedule by
-    # hours regardless of this interval. See the workflow_dispatch note
-    # below for a more reliable backup option if that turns out to matter.
-    - cron: '*/15 * * * 0,1,4,5,6'
-    # Monday Night Football (8:15pm ET) runs past midnight Eastern, which
-    # lands on Tuesday in UTC -- this second entry picks up that tail end
-    # (00:00-05:59 UTC Tuesday) that the schedule above would otherwise miss.
-    - cron: '*/15 0-5 * * 2'
+    # hours regardless of this interval. cron-job.org hitting the
+    # workflow_dispatch API below is the reliable trigger; this native
+    # schedule is just a secondary backup at this point.
+    - cron: '*/20 * * * *'
   workflow_dispatch: {}   # lets you trigger a run manually from the Actions tab
 
 jobs:
