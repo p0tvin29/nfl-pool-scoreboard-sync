@@ -24,4 +24,4 @@ jobs:
           # this cleanup workflow's own history, and anything else, alone.
           delete_workflow_pattern: update-nfl-scoreboard-cache.yml
           retain_days: 1
-          keep_minimum_runs: 50
+          keep_minimum_runs: 20
