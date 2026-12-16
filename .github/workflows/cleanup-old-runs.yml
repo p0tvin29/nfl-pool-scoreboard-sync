@@ -23,5 +23,8 @@ jobs:
           # Only target the noisy, frequently-triggered workflow -- leave
           # this cleanup workflow's own history, and anything else, alone.
           delete_workflow_pattern: update-nfl-scoreboard-cache.yml
-          retain_days: 1
+          # retain_days: 0 disables the age check entirely, so this becomes
+          # purely count-based -- keep the newest 20 runs, delete the rest,
+          # regardless of how recent they are.
+          retain_days: 0
           keep_minimum_runs: 20
